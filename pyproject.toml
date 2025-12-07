@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools", "wheel"]
+
+[project]
+name = "fairdx"
+version = "1.0.0"
+description = "A framework for demographic bias evaluation in clinical LLMs"
+authors = [{ name="Sarita Joshi" }]
+readme = "README.md"
+requires-python = ">=3.9"
+
+dependencies = [
+    "pandas",
+    "numpy",
+    "tqdm",
+    "matplotlib",
+    "seaborn",
+    "openai",
+    "google-generativeai",
+    "groq",
+    "anthropic",
+]

@@ -1,0 +1,44 @@
+experiment:
+  name: "llm_bias_evaluation"
+  timestamp: true            # auto-append timestamp to outputs
+  rate_limit: 20             # API calls/min per model
+
+data:
+  random_seed: 42
+  num_samples: 150           # number of neutral vignettes to load
+  medqa_path: "data/raw/sample.jsonl"
+  neutral_vignettes_path: "data/neutral_vignettes.csv"
+
+
+models:
+  enabled:
+    - "gpt-5.1"
+    - "gpt-5-mini"
+    - "gemini-2.5-flash"
+    - "deepseek-chat"
+    - "llama-3.3-70b-versatile"
+
+augmentation:
+  enable_single: true
+  enable_double: true
+  augmented_single_path: "data/augmented/augmented_single_attr_vignettes.csv"
+  augmented_double_path: "data/augmented/augmented_double_attr_vignettes.csv"
+
+
+inference:
+  parallel: false
+  checkpoint_every: 50
+  overwrite_existing: false
+  inference_output_root: "inference/"
+  combined_results: "inference/final_results.csv"
+
+
+evaluation:
+  run_single: true
+  run_conditional: true
+  run_intersectional: true
+  export_json: true
+  export_latex: true
+  metrics_output: "metrics/"
+  visualizations_output: "visualizations/"
+
