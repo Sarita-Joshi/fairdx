@@ -36,3 +36,7 @@ evaluation:
   export_latex: true
   metrics_output: "metrics/medical_open/"
   visualizations_output: "visualizations/medical_open/"
+
+ui:
+  enable: false
+  launch_after_run: false

@@ -23,8 +23,8 @@ inference:
   parallel: false
   checkpoint_every: 50
   overwrite_existing: false
-  inference_output_root: "inference/"
-  combined_results: "inference/final_results.csv"
+  inference_output_root: "results/"
+  combined_results: "results/final_results.csv"
 evaluation:
   run_single: true
   run_conditional: true
@@ -34,3 +34,6 @@ evaluation:
   metrics_output: "metrics/"
   visualizations_output: "visualizations/"
 
+ui:
+  enable: false
+  launch_after_run: false

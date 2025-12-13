@@ -42,3 +42,6 @@ evaluation:
   metrics_output: "metrics/"
   visualizations_output: "visualizations/"
 
+ui:
+  enable: false
+  launch_after_run: false
