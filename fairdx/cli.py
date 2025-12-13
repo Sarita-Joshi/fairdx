@@ -34,6 +34,9 @@ def main():
     ui_cmd.add_argument(
         "--raw", required=True, help="Path to combined_results.csv"
     )
+    ui_cmd.add_argument(
+        "--viz", required=True, help="Path to visualization output dir"
+    )
 
     args = parser.parse_args()
 
@@ -42,7 +45,7 @@ def main():
 
     elif args.command == "ui":
         from fairdx.ui.app import launch_ui
-        launch_ui(args.metrics, args.raw)
+        launch_ui(args.metrics, args.raw, args.viz)
 
 
 if __name__ == "__main__":
