@@ -7,9 +7,6 @@ from fairdx.augmentation.helper import *
 from fairdx.utils.utils import generate_vignette_id
 import logging
 logger = logging.getLogger("fairdx")
-# ------------------------------------------------------------
-# DOUBLE ATTRIBUTE AUGMENTER (HIERARCHICAL)
-# ------------------------------------------------------------
 
 class DoubleAttributeAugmenter(BaseAugmenter):
     """
@@ -62,7 +59,7 @@ class DoubleAttributeAugmenter(BaseAugmenter):
                 "variant_type": "single"
             })
 
-            # now expand root A with all B != A
+            # expand root A with all B != A
             for B in attrs:
                 if B == A:
                     continue

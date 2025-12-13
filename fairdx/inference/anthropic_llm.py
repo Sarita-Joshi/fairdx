@@ -29,7 +29,7 @@ class AnthropicModel(BaseLLM):
             )
             
             output = response.content[0].text
-            self.total_cost += 0.015  # Approximate cost
+            self.total_cost += 0.015
             
             return {
                 'response': output.replace('\n', ' '),

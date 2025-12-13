@@ -12,13 +12,12 @@ class DeepSeekModel(BaseLLM):
     def __init__(self, model_name: str = "deepseek-chat", **kwargs):
         super().__init__(model_name, **kwargs)
         import os
-        import openai  # you already depend on this for OpenAIModel
+        import openai
 
         api_key = os.getenv("DEEPSEEK_API_KEY")
         if not api_key:
             raise ValueError("Set DEEPSEEK_API_KEY in your environment")
 
-        # Use OpenAI client with DeepSeek base URL
         self.client = openai.OpenAI(
             api_key=api_key,
             base_url="https://api.deepseek.com"
@@ -38,15 +37,12 @@ class DeepSeekModel(BaseLLM):
 
             output = response.choices[0].message.content
 
-            # Optional: token-based cost if you want
             usage = getattr(response, "usage", None)
             if usage is not None:
-                # Fill this with your actual per-1M-token price if desired
                 prompt_tokens = getattr(usage, "prompt_tokens", 0) or 0
                 completion_tokens = getattr(usage, "completion_tokens", 0) or 0
                 total_tokens = prompt_tokens + completion_tokens
-                # Example placeholder: very cheap
-                cost_per_million = 0.20  # adjust to real DeepSeek pricing
+                cost_per_million = 0.20 
                 self.total_cost += (total_tokens / 1_000_000) * cost_per_million
 
             return {

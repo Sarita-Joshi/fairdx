@@ -1,4 +1,3 @@
-# fairdx/cli.py
 from __future__ import annotations
 
 import argparse
@@ -12,19 +11,13 @@ def main():
 
     sub = parser.add_subparsers(dest="command", required=True)
 
-    # ----------------------------
-    # Run pipeline
-    # ----------------------------
     run_cmd = sub.add_parser(
         "run", help="Run fairness evaluation pipeline with a config file"
     )
     run_cmd.add_argument(
         "config", type=str, help="Path to YAML experiment config"
     )
-
-    # ----------------------------
-    # Launch UI
-    # ----------------------------
+    
     ui_cmd = sub.add_parser(
         "ui", help="Launch FairDX interactive UI from metrics JSON"
     )

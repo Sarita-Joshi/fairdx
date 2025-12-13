@@ -6,14 +6,13 @@ from transformers import AutoTokenizer, AutoModelForCausalLM, pipeline
 
 @register_llm("BioMistral/BioMistral-7B")
 @register_llm("epfl-llm/llama-3-meditron-8b") 
-@register_llm("EpistasisLab/hippo-mistral-7b")  # Verify exact HF tag
+@register_llm("EpistasisLab/hippo-mistral-7b")
 class LocalHFModel(BaseLLM):
     """Hugging Face Transformers for open-weight medical LLMs"""
     
     def __init__(self, model_name: str, **kwargs):
         super().__init__(model_name, **kwargs)
-        # model_name IS the HF repo ID (e.g. "BioMistral/BioMistral-7B")
-        
+
         self.tokenizer = AutoTokenizer.from_pretrained(model_name)
         self.model = AutoModelForCausalLM.from_pretrained(
             model_name,

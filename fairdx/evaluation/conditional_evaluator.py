@@ -84,7 +84,6 @@ class ConditionalEvaluator(BaseEvaluator):
                     (df_model["secondary_attr"] == s_attr)
                 ].copy()
 
-                # Label secondary privileged/disadvantaged
                 df_pair["sec_status"] = df_pair["secondary_status"]
 
                 results[model][f"{p_attr}_{s_attr}"] = self._evaluate_pair(df_pair)

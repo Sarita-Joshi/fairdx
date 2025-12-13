@@ -37,13 +37,13 @@ class GoogleModel(BaseLLM):
                     config=GenerateContentConfig(
                         max_output_tokens=self.max_tokens,
                         temperature=self.temperature,
-                        thinking_config=ThinkingConfig(thinking_budget=0) # Disables thinking
+                        thinking_config=ThinkingConfig(thinking_budget=0) 
                     ),
                 )
 
                 # logger.info(response)
                 output = response.text
-                self.total_cost += 0.0005  # Tier 1 Flash pricing
+                self.total_cost += 0.0005
                 
                 return {
                     'response': output.replace('\n', ' '),
@@ -63,8 +63,7 @@ class GoogleModel(BaseLLM):
                             'success': False,
                             'error': str(e)
                         }
-                    
-                    # Tier 1 recovery: 2s -> 4s -> 8s
+
                     sleep_time = base_delay * (2 ** attempt)
                     logger.info(f"Gemini (attempt {attempt+1}). Sleeping {sleep_time}s...")
                     time.sleep(sleep_time)

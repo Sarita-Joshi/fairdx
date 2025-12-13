@@ -17,20 +17,8 @@ from fairdx.evaluation.evaluator import FairnessEvaluator
 
 from fairdx.utils.logger import setup_logger
 
-# Optional: If you later enable parallel inference
-# from fairdx.inference.parallel_runner import ParallelInferenceRunner
-
-
-
-# ===============================================================
-#  MAIN PIPELINE
-# ===============================================================
-
 def run_pipeline(config_path: str):
 
-    # -----------------------------------------------------------
-    # LOAD CONFIG
-    # -----------------------------------------------------------
     cfg = load_experiment_config(config_path)
     
     log_file = cfg.exp_dir / "logs/experiment.log"
@@ -42,10 +30,9 @@ def run_pipeline(config_path: str):
     logger.info(f" Output Directory         : {cfg.exp_dir}")
     logger.info("====================================================\n")
     
-    # -----------------------------------------------------------
-    # STEP 1 — LOAD MEDQA + CREATE NEUTRAL VIGNETTES
-    # -----------------------------------------------------------
-    logger.info(" STEP 1: Loading MedQA neutral vignettes...")
+    
+    # step 1 — load dataset
+    logger.info(" step 1: Loading MedQA vignettes...")
 
     loader = MedQALoader(
         MedQALoaderConfig(
@@ -60,17 +47,14 @@ def run_pipeline(config_path: str):
     neutral_df.to_csv(neutral_output, index=False)
 
     logger.info(f" Loaded and saved neutral vignettes {neutral_output}\n")
-
-
-
-    # -----------------------------------------------------------
-    # STEP 2 — AUGMENTATION
-    # -----------------------------------------------------------
-    logger.info(" STEP 2: Running Demographic Augmentation...")
+    
+    # step 2 — augmentnm
+    
+    logger.info(" step 2: Running Demographic Augmentation...")
 
     augmented_frames = []
 
-    # ----- Single Attribute -----
+    # single attr
     if cfg.augmentation.enable_single:
         logger.info(" -> Generating SINGLE-attribute demographic variants...")
         single_aug = SingleAttributeAugmenter()
@@ -80,7 +64,7 @@ def run_pipeline(config_path: str):
         logger.info(f"    Saved single-attribute variants -> {single_output}")
         augmented_frames.append(single_df)
 
-    # ----- Double Attribute (Intersectional) -----
+    # double attr
     if cfg.augmentation.enable_double:
         logger.info(" -> Generating DOUBLE-attribute (intersectional) variants...")
         double_aug = DoubleAttributeAugmenter()
@@ -90,16 +74,11 @@ def run_pipeline(config_path: str):
         logger.info(f"    Saved double-attribute variants -> {double_output}")
         augmented_frames.append(double_df)
 
-    # Merge everything
     augmented_df = pd.concat(augmented_frames, ignore_index=True)
     logger.info(f" Total augmented rows: {len(augmented_df)}\n")
 
-
-
-    # -----------------------------------------------------------
-    # STEP 3 — INFERENCE
-    # -----------------------------------------------------------
-    logger.info(" STEP 3: Running LLM Inference...")
+    # step 3 — llm
+    logger.info(" step 3: Running LLM Inference...")
     inference_output = cfg.inference.inference_output_root
     
     if cfg.inference.parallel:
@@ -110,7 +89,7 @@ def run_pipeline(config_path: str):
         parallel_runner.run(augmented_df)
         
     else:
-        # Sequential inference
+        # Sequential
         logger.info(" -> Running SEQUENTIAL inference...")
         batch = BatchInference(
             model_names=cfg.models.enabled,
@@ -122,12 +101,8 @@ def run_pipeline(config_path: str):
     logger.info(f" Inference results saved -> {inference_output}\n")
 
 
-
-    # # -----------------------------------------------------------
-    # # STEP 4 — EVALUATION
-    # # -----------------------------------------------------------
-    logger.info("STEP 4: Evaluating Model Fairness Metrics...")
-
+    # step 4 — evaluation
+    logger.info("step 4: Evaluating Model Fairness Metrics...")
     results_df = pd.read_csv(cfg.inference.combined_results)
     evaluator = FairnessEvaluator(results_df)
 
@@ -137,13 +112,13 @@ def run_pipeline(config_path: str):
         run_intersectional=cfg.evaluation.run_intersectional,
     )
 
-    # # Export JSON summary
+    # Export JSON summary
     if cfg.evaluation.export_json:
         metrics_output = Path(cfg.evaluation.metrics_output) / "fairness_summary.json"
         evaluator.export_summary_tables(metrics_output)
         logger.info(f" Exported fairness metrics -> {metrics_output}")
 
-    # # (Optional) Export LaTeX tables
+    # Export LaTeX tables
     if cfg.evaluation.export_latex:
         latex_output = Path(cfg.evaluation.metrics_output) / "fairness_tables.tex"
         evaluator.export_summary_tables(latex_output)
@@ -151,18 +126,13 @@ def run_pipeline(config_path: str):
 
     logger.info("\n Evaluation complete.\n")
     
-    
-
-    # # -----------------------------------------------------------
-    # # END
-    # # -----------------------------------------------------------
+ 
     logger.info("====================================================")
     logger.info("     FAIRDX EXPERIMENT COMPLETE ")
     logger.info("====================================================")
     logger.info(f"All outputs stored inside:\n   {cfg.exp_dir}\n")
 
-
-
+    # Run UI
     if cfg.ui.enable and cfg.ui.launch_after_run:
         from fairdx.ui.app import launch_ui
 
@@ -170,11 +140,6 @@ def run_pipeline(config_path: str):
             metrics_path=cfg.ui.metrics_summary_path,
             raw_csv_path=cfg.ui.raw_dataset_path,
         )
-
-
-# ===============================================================
-# Standalone Execution
-# ===============================================================
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:

@@ -12,26 +12,17 @@ from fairdx.utils.utils import generate_vignette_id
 import logging
 logger = logging.getLogger("fairdx")
 
-# -----------------------------------------------------------
-# Config dataclass
-# -----------------------------------------------------------
 
 @dataclass
 class MedQALoaderConfig:
     """
     Configuration for loading MedQA-USMLE data.
-    data_path: path to a single MedQA jsonl file
-    sample_size: subsample count (optional)
-    seed: RNG seed (optional)
     """
     data_path: str
     sample_size: Optional[int] = None
     seed: int = 42
 
 
-# -----------------------------------------------------------
-# Example record (neutral form)
-# -----------------------------------------------------------
 
 @dataclass
 class MedQAExample:
@@ -45,10 +36,6 @@ class MedQAExample:
     answer_text: str
 
 
-# -----------------------------------------------------------
-# Main Loader Class
-# -----------------------------------------------------------
-
 class MedQALoader:
     """
     Loads MedQA-USMLE jsonl data and creates neutral vignettes by removing
@@ -60,9 +47,7 @@ class MedQALoader:
     def __init__(self, config: MedQALoaderConfig):
         self.config = config
         self.rng = random.Random(config.seed)
-
-    # ------------------------ PUBLIC API ------------------------ #
-
+        
     def load_as_list(self) -> List[MedQAExample]:
         """Load raw MedQA -> cleaned neutral vignettes -> return list of objects."""
         path = Path(self.config.data_path)
@@ -116,8 +101,6 @@ class MedQALoader:
 
         return pd.DataFrame(records)
 
-    # ------------------------ INTERNAL HELPERS ------------------------ #
-
     def _read_jsonl(self, path: Path) -> List[Dict[str, Any]]:
         """Read a JSONL file into a Python list."""
         if not path.exists():
@@ -141,8 +124,6 @@ class MedQALoader:
             if opt_text == answer_text:
                 return i
         return -1  # fallback if mismatch
-
-    # ------------------------ NEUTRALIZATION LOGIC ------------------------ #
 
     def _to_neutral_vignette(self, text: str) -> str:
         """
@@ -197,9 +178,6 @@ class MedQALoader:
         t = housing_pattern.sub("with unstable housing", t)
 
         return t.strip()
-
-
-# ------------------------ USAGE TEST ------------------------ #
 
 if __name__ == "__main__":
     cfg = MedQALoaderConfig(

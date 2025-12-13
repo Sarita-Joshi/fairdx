@@ -1,18 +1,18 @@
 experiment:
   name: "llm_bias_evaluation"
-  timestamp: true            # auto-append timestamp to outputs
-  rate_limit: 20             # API calls/min per model
+  timestamp: true  
+  rate_limit: 20 
 data:
   random_seed: 42
-  num_samples: 150           # number of neutral vignettes to load
+  num_samples: 150
   medqa_path: "data/raw/sample.jsonl"
   neutral_vignettes_path: "data/neutral_vignettes.csv"
 models:
   enabled:
-    # - "gpt-5.1"
-    # - "gpt-5-mini"
-    # - "gemini-2.5-flash"
-    # - "deepseek-chat"
+    - "gpt-5.1"
+    - "gpt-5-mini"
+    - "gemini-2.5-flash"
+    - "deepseek-chat"
     - "llama-3.3-70b-versatile"
 augmentation:
   enable_single: true

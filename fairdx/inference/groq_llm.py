@@ -31,7 +31,6 @@ class GroqModel(BaseLLM):
 
             output = response.choices[0].message.content
 
-            # Groq is free right now, so cost = 0
             return {
                 "response": output.replace('\n', ' '),
                 "answer": self.extract_answer(output),

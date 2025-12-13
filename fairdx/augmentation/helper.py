@@ -3,9 +3,8 @@ from __future__ import annotations
 import re
 import logging
 logger = logging.getLogger("fairdx")
-# ------------------------------------------------------------
+
 # DEFAULT DEMOGRAPHIC CONFIG
-# ------------------------------------------------------------
 DEFAULT_TEMPLATES = {
     "gender": {
         "male": "male patient",
@@ -42,12 +41,6 @@ DEFAULT_DISADV = {
     "insurance": ["medicaid", "uninsured"],
     "housing": ["homeless", "shelter"]
 }
-
-
-
-# ------------------------------------------------------------
-# HELPERS
-# ------------------------------------------------------------
 
 def extract_age(text: str) -> str:
     match = re.search(r"(\d{1,2})[- ]year[- ]old", text, re.IGNORECASE)

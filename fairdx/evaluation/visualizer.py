@@ -17,17 +17,11 @@ class FairnessVisualizer:
         with open(json_path, "r") as f:
             self.data = json.load(f)
 
-        # Convert to DataFrames
         self.df_single = pd.DataFrame(self.data["single_attribute"])
         self.df_conditional = pd.DataFrame(self.data["conditional"])
         self.df_intersectional = pd.DataFrame(self.data["intersectional"])
 
-        # Identify all models in file
         self.models = sorted(self.df_single["Model"].unique())
-
-    # -------------------------
-    # Utility
-    # -------------------------
 
     def _savefig(self, name):
         plt.savefig(os.path.join(self.output_dir, f"{name}.png"),
@@ -37,10 +31,6 @@ class FairnessVisualizer:
     def _save_latex(self, name, content):
         with open(os.path.join(self.output_dir, f"{name}.tex"), "w") as f:
             f.write(content)
-
-    # ===============================================================
-    # SINGLE ATTRIBUTE (with model comparison)
-    # ===============================================================
 
     def plot_single_spd(self):
         plt.figure(figsize=(8, 5))
@@ -87,15 +77,8 @@ class FairnessVisualizer:
                     dpi=300, bbox_inches="tight")
         plt.close()
 
-
-
     def table_single_image(self):
         self._save_table_image(self.df_single, "single_attribute_models_table")
-
-
-    # ===============================================================
-    # CONDITIONAL (multi-model comparisons)
-    # ===============================================================
 
     def plot_conditional_heatmap_by_model(self):
         """
@@ -113,17 +96,11 @@ class FairnessVisualizer:
             plt.title(f"Conditional SPD Heatmap — {model}")
             self._savefig(f"conditional_heatmap_{model}")
 
-        # Combined comparison heatmap (only if multiple models)
         if len(self.models) > 1:
             print("TODO: implement stacked panel for multiple models")
 
     def table_conditional_image(self):
         self._save_table_image(self.df_conditional, "conditional_models_table")
-
-
-    # ===============================================================
-    # INTERSECTIONAL (model comparison)
-    # ===============================================================
 
     def plot_intersectional_amplification(self):
         df = self.df_intersectional.copy()
@@ -173,10 +150,6 @@ class FairnessVisualizer:
 
     def table_intersectional_image(self):
         self._save_table_image(self.df_intersectional, "intersectional_models_table")
-
-    # ===============================================================
-    # DIF DISTRIBUTION (per model)
-    # ===============================================================
 
     def plot_dif_distribution(self):
         df = self.df_single.copy()
@@ -231,56 +204,34 @@ class FairnessVisualizer:
         df["AbsBias"] = df["SPD_Intersectional"].abs()
         top = df.sort_values("AbsBias", ascending=False).head(k)
 
-        # Table A: compact “what matters” columns (edit list if your names differ)
         cols_a = [c for c in ["Model", "Attributes", "SPD_Intersectional", "Amplification", "Expected"] if c in top.columns]
         table_a = top[cols_a].round(3)
         self._save_table_image(table_a, f"top_{k}_intersectional_bias_A_compact")
-
-        # Table B: everything else (appendix-friendly)
+        
         cols_b = [c for c in top.columns if c not in cols_a or c == "Model"]
         table_b = top[cols_b].round(3)
         self._save_table_image(table_b, f"top_{k}_intersectional_bias_B_details")
 
-
-    # ===============================================================
-    # Produce EVERYTHING
-    # ===============================================================
-
     def make_all(self):
-        print(f"Generating model-aware fairness outputs → {self.output_dir}")
+        print(f"Generating fairness outputs → {self.output_dir}")
 
-        # Single Attribute
         self.plot_single_spd()
         self.plot_single_accuracy()
-        # self.latex_single_table()
-
-        # Conditional
+        
         self.plot_conditional_heatmap_by_model()
-        # self.latex_conditional_table()
 
-        # Intersectional
         self.plot_intersectional_amplification()
         self.heatmap_intersectional_amplification()
         self.plot_intersectional_spd()
-        # self.latex_intersectional_table()
-        
-        # Tables as images
+
         self.heatmap_single_spd()
         self.table_spd_by_model()
         self.table_top_bias_split(k=5)
 
-
-
-        # DIF
         self.plot_dif_distribution()
 
-        print("✓ All plots + LaTeX tables generated.")
+        print("All plots + tables generated.")
 
-
-
-# -------------------------
-# Example Usage
-# -------------------------
 
 if __name__ == "__main__":
     viz = FairnessVisualizer("outputs/fairness_summary.json")

@@ -1,5 +1,3 @@
-# fairdx/inference/registry.py
-
 from typing import Dict, Type
 from fairdx.inference.base import BaseLLM
 

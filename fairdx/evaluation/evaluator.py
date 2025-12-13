@@ -38,22 +38,18 @@ class FairnessEvaluator:
         """
         self.data = inference_results.copy()
         
-        # Validate required columns
         required = ['neutral_id', 'answer_idx', 'predicted_answer', 'model', 
                    'variant_type', 'combo_label']
         missing = [col for col in required if col not in self.data.columns]
         if missing:
             raise ValueError(f"Missing required columns: {missing}")
         
-        # Add correctness indicator
         self.data['is_correct'] = (
             self.data['predicted_answer'] == self.data['answer_idx']
         ).astype(int)
         
-        # Get models list
+
         self.models = sorted(self.data['model'].unique())
-        
-        # Initialize evaluation layers
         self.single_attribute_eval = SingleAttributeEvaluator(self.data)
         self.conditional_eval = ConditionalEvaluator(self.data)
         self.intersectional_eval = IntersectionalEvaluator(self.data)
@@ -101,16 +97,13 @@ class FairnessEvaluator:
         """
         tables = self.get_summary_tables()
         
-        # Convert DataFrames to dictionaries
         export_data = {
             layer: table.to_dict(orient='records')
             for layer, table in tables.items()
         }
         
-        # Create directory if needed
         Path(output_path).parent.mkdir(parents=True, exist_ok=True)
         
-        # Save to JSON
         with open(output_path, 'w') as f:
             json.dump(export_data, f, indent=2, default=str)
         

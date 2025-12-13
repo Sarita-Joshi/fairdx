@@ -1,4 +1,3 @@
-# fairdx/inference/parallel_runner.py
 from __future__ import annotations
 import os
 from multiprocessing import Process
@@ -17,16 +16,14 @@ class ParallelInference:
     """
 
     def __init__(self, cfg):
-        self.cfg = cfg   # full ExperimentConfig
+        self.cfg = cfg  
 
-    # ----------------------------------------------------------
     def _run_single_model(self, model_name: str, df_path: str, results_root: str):
         """
         Worker process for a single model.
         """
         df = pd.read_csv(df_path)
 
-        # model-specific directory
         model_dir = Path(results_root) / model_name
         model_dir.mkdir(parents=True, exist_ok=True)
 
@@ -36,8 +33,7 @@ class ParallelInference:
 
         batch = BatchInference([model_name], rate_limit=self.cfg.meta.rate_limit)
         batch.run(df, output_root=model_dir)
-
-    # ----------------------------------------------------------
+        
     def run(self, df: pd.DataFrame, save_combined_path: str = None):
         """
         Parallel inference — one process per model.
@@ -62,15 +58,11 @@ class ParallelInference:
             p.start()
             procs.append(p)
 
-        # Wait for all worker processes
         for p in procs:
             p.join()
 
         logger.info("\n All parallel jobs finished.\n")
 
-        # ----------------------------------------------------------
-        # Optional: combine all model outputs into one file
-        # ----------------------------------------------------------
         if save_combined_path:
             logger.info(f"-> Combining per-model outputs -> {save_combined_path}")
 

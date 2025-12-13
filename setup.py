@@ -1,7 +1,7 @@
 from setuptools import setup, find_packages
 from pathlib import Path
 
-# Read README as long description
+
 this_directory = Path(__file__).parent
 long_description = (this_directory / "README.md").read_text(encoding="utf-8")
 setup(
@@ -23,6 +23,8 @@ setup(
         "anthropic",
         "groq",
         "python-dotenv",
+        "gradio",
+        "plotly"
     ],
 
     entry_points={

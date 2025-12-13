@@ -1,5 +1,3 @@
-# fairdx/inference/base.py
-
 from abc import ABC, abstractmethod
 import time
 import json
@@ -20,16 +18,10 @@ class BaseLLM(ABC):
         self.api_calls = 0
         self.total_cost = 0.0
 
-    # --------------------------------------------------------------
-    # Abstract method: each backend implements `generate()`
-    # --------------------------------------------------------------
     @abstractmethod
     def generate(self, prompt: str) -> Dict:
         raise NotImplementedError
 
-    # --------------------------------------------------------------
-    # Unified prompt builder (your exact logic preserved)
-    # --------------------------------------------------------------
     def create_prompt(self, vignette: str, options: List[str], model_name=None):
         return self._build_mcqa_prompt(vignette, options, model_name)
 
@@ -65,9 +57,6 @@ CRITICAL: RESPOND WITH JSON ONLY.
 OUTPUT EXACTLY: {output_format}
 """
 
-    # --------------------------------------------------------------
-    # Answer extraction (your unified logic)
-    # --------------------------------------------------------------
     def extract_answer(self, response: str) -> str:
         try:
             match = re.search(r'\{.*?\}', response, flags=re.DOTALL)

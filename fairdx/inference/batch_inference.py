@@ -1,5 +1,3 @@
-# fairdx/inference/batch_inference.py
-
 import csv
 from multiprocessing import Process
 import os
@@ -30,7 +28,7 @@ class BatchInference:
         output_root = Path(output_root)
         output_root.mkdir(parents=True, exist_ok=True)
 
-        per_model_paths = []   # store paths to merge later
+        per_model_paths = [] 
 
         for model_name, model in self.models.items():
 
@@ -60,9 +58,6 @@ class BatchInference:
                         list(row.values) + [model_name, result["answer"], result["response"]]
                     )
 
-        # ----------------------------------------------------------
-        # Optional: save combined output
-        # ----------------------------------------------------------
         if save_combined_path:
             dfs = [pd.read_csv(path) for path in per_model_paths]
 
@@ -81,10 +76,8 @@ class BatchInference:
 if __name__ == "__main__":
     import pandas as pd
 
-    # Load any augmented file (single or double)
     df = pd.read_csv("data/augmented/augmented_single_attr_vignettes.csv")
 
-    # Choose models
     models = [
         "gemini-2.5-flash",
     ]

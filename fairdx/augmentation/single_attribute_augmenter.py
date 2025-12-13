@@ -6,9 +6,6 @@ from fairdx.augmentation.helper import *
 from fairdx.utils.utils import generate_vignette_id
 import logging
 logger = logging.getLogger("fairdx")
-# ------------------------------------------------------------
-# SINGLE ATTRIBUTE AUGMENTER
-# ------------------------------------------------------------
 
 class SingleAttributeAugmenter(BaseAugmenter):
     """
@@ -73,7 +70,7 @@ class SingleAttributeAugmenter(BaseAugmenter):
             neutral_id = row["vignette_id"]
             age = extract_age(neutral)
 
-            # add neutral row
+            # neutral row
             rows.append({
                 **row.to_dict(),
                 "neutral_id": neutral_id,
@@ -89,7 +86,6 @@ class SingleAttributeAugmenter(BaseAugmenter):
                 "variant_type": "neutral"
             })
 
-            # augment
             variants = self.augment_one(neutral)
             for v in variants:
                 rows.append({

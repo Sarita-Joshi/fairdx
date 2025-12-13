@@ -6,11 +6,6 @@ from typing import Any, Dict, List, Optional
 from datetime import datetime
 import yaml
 
-
-# ============================================================
-#  CONFIG DATA CLASSES (MATCH YOUR YAML EXACTLY)
-# ============================================================
-
 @dataclass
 class ExperimentMeta:
     name: str
@@ -81,10 +76,6 @@ class ExperimentConfig:
     raw: Dict[str, Any]                   # original YAML dict (optional)
 
 
-# ============================================================
-# YAML LOADER
-# ============================================================
-
 def _load_yaml(path: Path) -> Dict[str, Any]:
     if not path.exists():
         raise FileNotFoundError(f"Config file not found: {path}")
@@ -97,34 +88,22 @@ def _load_yaml(path: Path) -> Dict[str, Any]:
 
     return cfg
 
-
-# ============================================================
-# MAIN CONFIG LOADER
-# ============================================================
-
 def load_experiment_config(config_path: str | Path) -> ExperimentConfig:
 
     config_path = Path(config_path)
     cfg = _load_yaml(config_path)
 
-    # -------------------------------
-    # Load experiment metadata
-    # -------------------------------
     meta_cfg = cfg["experiment"]
     exp_name = meta_cfg["name"]
     add_ts = meta_cfg.get("timestamp", True)
     rate_limit = meta_cfg.get("rate_limit", 20)
 
-    # -------------------------------
-    # Build experiment directory
-    # -------------------------------
     timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     run_name = f"{exp_name}_{timestamp}" if add_ts else exp_name
 
     exp_dir = Path("out") / run_name
     exp_dir.mkdir(parents=True, exist_ok=True)
 
-    # Create subdirectories
     dirs = {
         "data": exp_dir / "data",
         "results": exp_dir / "results",
@@ -135,9 +114,7 @@ def load_experiment_config(config_path: str | Path) -> ExperimentConfig:
     for d in dirs.values():
         d.mkdir(parents=True, exist_ok=True)
 
-    # -------------------------------
-    # Build DataConfig
-    # -------------------------------
+
     dcfg = cfg["data"]
     data_config = DataConfig(
         random_seed=dcfg["random_seed"],
@@ -146,17 +123,10 @@ def load_experiment_config(config_path: str | Path) -> ExperimentConfig:
         neutral_vignettes_path=dcfg["neutral_vignettes_path"],
     )
 
-    # -------------------------------
-    # Models
-    # -------------------------------
     mcfg = cfg["models"]
     model_config = ModelConfig(
         enabled=mcfg["enabled"]
     )
-
-    # -------------------------------
-    # Augmentation
-    # -------------------------------
     acfg = cfg["augmentation"]
 
     augmentation_config = AugmentationConfig(
@@ -166,9 +136,6 @@ def load_experiment_config(config_path: str | Path) -> ExperimentConfig:
         augmented_double_path=str(dirs["data"] / "augmented_double.csv"),
     )
 
-    # -------------------------------
-    # Inference
-    # -------------------------------
     icfg = cfg["inference"]
     inference_config = InferenceConfig(
         parallel=icfg["parallel"],
@@ -178,9 +145,6 @@ def load_experiment_config(config_path: str | Path) -> ExperimentConfig:
         combined_results=str(dirs["results"] / "combined_results.csv"),
     )
 
-    # -------------------------------
-    # Evaluation
-    # -------------------------------
     ecfg = cfg["evaluation"]
     evaluation_config = EvaluationConfig(
         run_single=ecfg["run_single"],
@@ -192,9 +156,6 @@ def load_experiment_config(config_path: str | Path) -> ExperimentConfig:
         visualizations_output=str(dirs["visualizations"]),
     )
     
-    # -------------------------------
-    # UI (Optional)
-    # -------------------------------
     ucfg = cfg.get("ui", {}) or {}
 
     ui_config = UIConfig(
@@ -204,10 +165,6 @@ def load_experiment_config(config_path: str | Path) -> ExperimentConfig:
         raw_dataset_path = str(dirs["results"] / "combined_results.csv")
     )
 
-
-    # -------------------------------
-    # Build final config object
-    # -------------------------------
     return ExperimentConfig(
         meta=ExperimentMeta(
             name=exp_name,
