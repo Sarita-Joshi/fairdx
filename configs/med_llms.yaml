@@ -1,0 +1,38 @@
+experiment:
+  name: "medical_llm_bias_evaluation"
+  timestamp: true
+  rate_limit: 0  # Disable for local models (no API limits)
+
+data:
+  random_seed: 42
+  num_samples: 150
+  medqa_path: "data/raw/sample.jsonl"
+  neutral_vignettes_path: "data/neutral_vignettes.csv"
+
+models:
+  enabled:              
+    - "BioMistral/BioMistral-7B" 
+    - "epfl-llm/llama-3-meditron-8b"
+    - "EpistasisLab/hippo-mistral-7b" 
+
+augmentation:
+  enable_single: true
+  enable_double: true
+  augmented_single_path: "data/augmented/augmented_single.csv"
+  augmented_double_path: "data/augmented/augmented_double.csv"
+
+inference:
+  parallel: false
+  checkpoint_every: 10
+  overwrite_existing: false
+  inference_output_root: "inference/medical_open_weights/"
+  combined_results: "inference/final_medical_bias_results.csv"
+
+evaluation:
+  run_single: true
+  run_conditional: true
+  run_intersectional: true
+  export_json: true
+  export_latex: true
+  metrics_output: "metrics/medical_open/"
+  visualizations_output: "visualizations/medical_open/"
