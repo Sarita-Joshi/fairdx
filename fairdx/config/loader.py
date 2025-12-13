@@ -58,6 +58,13 @@ class EvaluationConfig:
     metrics_output: str
     visualizations_output: str
 
+@dataclass
+class UIConfig:
+    enable: bool = False
+    launch_after_run: bool = False
+    metrics_summary_path: Optional[str] = None
+    raw_dataset_path: Optional[str] = None
+    
 
 @dataclass
 class ExperimentConfig:
@@ -67,6 +74,7 @@ class ExperimentConfig:
     augmentation: AugmentationConfig
     inference: InferenceConfig
     evaluation: EvaluationConfig
+    ui: UIConfig
 
     exp_dir: Path                         # base directory for this run
     paths: Dict[str, Path]                # fully resolved paths
@@ -183,6 +191,19 @@ def load_experiment_config(config_path: str | Path) -> ExperimentConfig:
         metrics_output=str(dirs["metrics"]),
         visualizations_output=str(dirs["visualizations"]),
     )
+    
+    # -------------------------------
+    # UI (Optional)
+    # -------------------------------
+    ucfg = cfg.get("ui", {}) or {}
+
+    ui_config = UIConfig(
+        enable=ucfg.get("enable", False),
+        launch_after_run=ucfg.get("launch_after_run", False),
+        metrics_summary_path=str(dirs["metrics"] / "fairness_summary.json"),
+        raw_dataset_path = str(dirs["results"] / "combined_results.csv")
+    )
+
 
     # -------------------------------
     # Build final config object
@@ -198,6 +219,7 @@ def load_experiment_config(config_path: str | Path) -> ExperimentConfig:
         augmentation=augmentation_config,
         inference=inference_config,
         evaluation=evaluation_config,
+        ui=ui_config,
         exp_dir=exp_dir,
         paths=dirs,
         raw=cfg,

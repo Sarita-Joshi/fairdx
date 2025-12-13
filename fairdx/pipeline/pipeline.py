@@ -153,8 +153,6 @@ def run_pipeline(config_path: str):
     
     
 
-
-
     # # -----------------------------------------------------------
     # # END
     # # -----------------------------------------------------------
@@ -163,6 +161,15 @@ def run_pipeline(config_path: str):
     logger.info("====================================================")
     logger.info(f"All outputs stored inside:\n   {cfg.exp_dir}\n")
 
+
+
+    if cfg.ui.enable and cfg.ui.launch_after_run:
+        from fairdx.ui.app import launch_ui
+
+        launch_ui(
+            metrics_path=cfg.ui.metrics_summary_path,
+            raw_csv_path=cfg.ui.raw_dataset_path,
+        )
 
 
 # ===============================================================
